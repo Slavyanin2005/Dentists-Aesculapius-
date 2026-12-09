@@ -239,6 +239,27 @@ p {
 .main-nav {
   margin-left: auto;
 }
+[data-site-header] > .main-nav,
+.static-contacts {
+  width: min(94%, 1180px);
+  margin: 0 auto;
+  padding: 8px 0;
+  position: static;
+  display: block;
+  box-shadow: none;
+}
+[data-site-header] > .main-nav ul,
+.static-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+[data-site-header] > .main-nav a {
+  padding: 6px;
+  border: 0;
+  font-size: 0.93rem;
+}
 .main-nav ul {
   display: flex;
   align-items: center;

@@ -14,11 +14,11 @@ if (window.location.pathname.endsWith("/index.html")) {
 
 const searchIndex = [
   {
-    title: "Стоматологическая клиника «Эскулап»",
+    title: "Стоматологическая клиника «ЭСКУЛАП»",
     url: mainUrl(),
     description: "Главная страница клиники, запись и основная информация.",
     keywords:
-      "главная стоматология стоматологическая клиника эскулап эскулапп aesculapius зубы лечение помощь пациент записаться запись прием приём позвонить звонок телефон номер Норильск Талнах район Талнах Рудная 47 помещение 53 первый этаж адрес режим график часы работы понедельник вторник среда четверг пятница суббота воскресенье выходной 09 00 20 00 15 00",
+      "главная стоматология стоматологическая клиника ЭСКУЛАП ЭСКУЛАПп aesculapius зубы лечение помощь пациент записаться запись прием приём позвонить звонок телефон номер Норильск Талнах район Талнах Рудная 47 помещение 53 первый этаж адрес режим график часы работы понедельник вторник среда четверг пятница суббота воскресенье выходной 09 00 20 00 15 00",
   },
   {
     title: "Услуги и цены",
@@ -250,10 +250,13 @@ const setAccessibilityPanelOpen = (isOpen) => {
   accessibilityButton.setAttribute("aria-expanded", String(isOpen));
 };
 const closeAccessibilityPanel = () => setAccessibilityPanelOpen(false);
-const savedFont = localStorage.getItem("eskulap-font") || "normal";
-const savedContrast = localStorage.getItem("eskulap-contrast") || "normal";
-document.documentElement.dataset.font = savedFont;
-document.documentElement.dataset.contrast = savedContrast;
+try {
+  for (const key of ["font", "contrast"]) {
+    document.documentElement.dataset[key] = localStorage.getItem(`eskulap-${key}`) || "normal";
+  }
+} catch {
+  // Browser storage may be disabled. CSS supplies the defaults.
+}
 
 if (accessibilityButton && accessibilityPanel) {
   accessibilityButton.addEventListener("click", () => {
@@ -263,20 +266,20 @@ if (accessibilityButton && accessibilityPanel) {
   });
 }
 
-const fontButtons = [...document.querySelectorAll("[data-font]")];
-const contrastButtons = [...document.querySelectorAll("[data-contrast]")];
+const fontButtons = [...document.querySelectorAll("button[data-font]")];
+const contrastButtons = [...document.querySelectorAll("button[data-contrast]")];
 const updateAccessibilityButtonStates = () => {
   fontButtons.forEach((button) =>
     button.setAttribute(
       "aria-pressed",
-      String(button.dataset.font === document.documentElement.dataset.font),
+      String(button.dataset.font === (document.documentElement.dataset.font || "normal")),
     ),
   );
   contrastButtons.forEach((button) =>
     button.setAttribute(
       "aria-pressed",
       String(
-        button.dataset.contrast === document.documentElement.dataset.contrast,
+        button.dataset.contrast === (document.documentElement.dataset.contrast || "normal"),
       ),
     ),
   );
@@ -284,20 +287,21 @@ const updateAccessibilityButtonStates = () => {
 
 updateAccessibilityButtonStates();
 
-fontButtons.forEach((button) =>
-  button.addEventListener("click", () => {
-    document.documentElement.dataset.font = button.dataset.font;
-    localStorage.setItem("eskulap-font", button.dataset.font);
-    updateAccessibilityButtonStates();
-  }),
-);
+const applyPreference = (key, value) => {
+  document.documentElement.dataset[key] = value;
+  updateAccessibilityButtonStates();
+  try {
+    localStorage.setItem(`eskulap-${key}`, value);
+  } catch {
+    // The preference still applies for the current page.
+  }
+};
 
+fontButtons.forEach((button) =>
+  button.addEventListener("click", () => applyPreference("font", button.dataset.font)),
+);
 contrastButtons.forEach((button) =>
-  button.addEventListener("click", () => {
-    document.documentElement.dataset.contrast = button.dataset.contrast;
-    localStorage.setItem("eskulap-contrast", button.dataset.contrast);
-    updateAccessibilityButtonStates();
-  }),
+  button.addEventListener("click", () => applyPreference("contrast", button.dataset.contrast)),
 );
 
 window.addEventListener(
@@ -388,25 +392,38 @@ searchResults?.addEventListener("click", (event) => {
   const resultLink = event.target.closest("a");
   if (!resultLink || !searchResults.contains(resultLink)) return;
   if (searchDialog?.open) searchDialog.close();
+  if (resultLink.pathname === window.location.pathname) {
+    revealServiceCategory(resultLink.hash);
+  }
 });
 searchDialog?.addEventListener("click", (event) => {
   if (event.target === searchDialog) searchDialog.close();
 });
 
-document.querySelectorAll("[data-filter]").forEach((button) =>
-  button.addEventListener("click", () => {
-    const filter = button.dataset.filter;
-    document
-      .querySelectorAll("[data-filter]")
-      .forEach((item) =>
-        item.setAttribute("aria-pressed", String(item === button)),
-      );
-    document.querySelectorAll("[data-service-category]").forEach((section) => {
-      section.hidden =
-        filter !== "all" && section.dataset.serviceCategory !== filter;
-    });
-  }),
+const filterButtons = document.querySelectorAll("[data-filter]");
+const serviceCategories = document.querySelectorAll("[data-service-category]");
+const applyServiceFilter = (filter) => {
+  filterButtons.forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.filter === filter)),
+  );
+  serviceCategories.forEach((section) => {
+    section.hidden = filter !== "all" && section.dataset.serviceCategory !== filter;
+  });
+};
+const revealServiceCategory = (hash) => {
+  const target = document.getElementById(hash.slice(1));
+  if (target?.hidden && target.hasAttribute("data-service-category")) {
+    applyServiceFilter(target.dataset.serviceCategory);
+    target.scrollIntoView();
+  }
+};
+filterButtons.forEach((button) =>
+  button.addEventListener("click", () => applyServiceFilter(button.dataset.filter)),
 );
+if (serviceCategories.length) {
+  document.querySelector(".filter-bar").hidden = false;
+  window.addEventListener("hashchange", () => revealServiceCategory(location.hash));
+}
 
 document.querySelectorAll("[data-year]").forEach((item) => {
   item.textContent = new Date().getFullYear();

@@ -4,6 +4,7 @@ const shellSiteRoot = new URL("../../", document.currentScript.src);
 const shellUrl = (path = "") => new URL(path, shellSiteRoot).href;
 
 if (headerTarget) {
+  const navigation = headerTarget.querySelector("[data-menu]");
   headerTarget.innerHTML = `
     <a class="skip-link" href="#main">Перейти к содержанию</a>
     <div class="topbar">
@@ -17,23 +18,13 @@ if (headerTarget) {
     </div>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="${shellUrl()}" aria-label="Эскулап – на главную">
-          <img src="${shellUrl("media/eskulap-logo-horizontal.svg")}" width="780" height="197" alt="Эскулап, стоматология">
+        <a class="brand" href="${shellUrl()}" aria-label="ЭСКУЛАП – на главную">
+          <img src="${shellUrl("media/eskulap-logo-horizontal.svg")}" width="780" height="197" alt="ЭСКУЛАП, стоматология">
         </a>
-        <nav class="main-nav" data-menu aria-label="Основная навигация">
-          <ul>
-            <li><a data-nav-link href="${shellUrl()}">Главная</a></li>
-            <li><a data-nav-link href="${shellUrl("services/")}">Услуги и цены</a></li>
-            <li><a data-nav-link href="${shellUrl("doctors/")}">Врачи</a></li>
-            <li><a data-nav-link href="${shellUrl("patients/")}">Пациентам</a></li>
-            <li><a data-nav-link href="${shellUrl("documents/")}">Документы</a></li>
-            <li><a data-nav-link href="${shellUrl("contacts/")}">Контакты</a></li>
-          </ul>
-        </nav>
         <div class="header-actions">
           <button class="icon-button" type="button" data-search-open aria-label="Поиск по сайту" title="Поиск"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
           <button class="icon-button" type="button" data-accessibility-button aria-expanded="false" aria-controls="accessibility-panel" aria-label="Версия для слабовидящих" title="Версия для слабовидящих"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
-          <button class="icon-button menu-button" type="button" data-menu-button aria-expanded="false" aria-label="Открыть меню"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+          <button class="icon-button menu-button" type="button" data-menu-button aria-controls="main-nav" aria-expanded="false" aria-label="Открыть меню"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
         </div>
       </div>
       <div class="accessibility-panel" id="accessibility-panel" data-accessibility-panel role="dialog" aria-modal="false" aria-label="Настройки доступности" hidden>
@@ -56,9 +47,9 @@ if (headerTarget) {
         </div>
       </div>
     </header>
-    <dialog class="search-dialog" data-search-dialog>
+    <dialog class="search-dialog" aria-labelledby="search-title" data-search-dialog>
       <div class="search-dialog__header">
-        <h2>Поиск по сайту</h2>
+        <h2 id="search-title">Поиск по сайту</h2>
         <button class="icon-button" type="button" data-search-close aria-label="Закрыть поиск"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
       </div>
       <div class="search-dialog__body">
@@ -67,6 +58,8 @@ if (headerTarget) {
         <ul class="search-results" data-search-results></ul>
       </div>
     </dialog>`;
+  headerTarget.querySelector(".header-actions").before(navigation);
+  headerTarget.querySelector(".skip-link").href = new URL("#main", location.href).href;
 }
 
 if (footerTarget) {
@@ -81,7 +74,7 @@ if (footerTarget) {
       <div class="container">
         <div class="footer-grid">
           <div class="footer-brand">
-            <img src="${shellUrl("media/eskulap-logo-horizontal.svg")}" width="780" height="197" alt="Эскулап, стоматология">
+            <img src="${shellUrl("media/eskulap-logo-horizontal.svg")}" width="780" height="197" alt="ЭСКУЛАП, стоматология">
             <p>ООО «ЭСКУЛАП». Стоматологическая помощь пациентам. Приём ведётся по предварительной записи.</p>
           </div>
           <div>
