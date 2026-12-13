@@ -216,9 +216,14 @@ const menuButton = document.querySelector("[data-menu-button]");
 const menu = document.querySelector("[data-menu]");
 const setMenuOpen = (isOpen) => {
   if (!menuButton || !menu) return;
+  if (menu.classList.contains("is-open") === isOpen) return;
   menuButton.setAttribute("aria-expanded", String(isOpen));
   menuButton.setAttribute("aria-label", isOpen ? "Закрыть меню" : "Открыть меню");
   menu.classList.toggle("is-open", isOpen);
+  if (isOpen) {
+    menu.scrollTop = 0;
+    menu.querySelector("a")?.focus({ preventScroll: true });
+  }
 };
 const closeMenu = () => setMenuOpen(false);
 
@@ -226,6 +231,10 @@ if (menuButton && menu) {
   menuButton.addEventListener("click", () => {
     const isOpen = menuButton.getAttribute("aria-expanded") === "true";
     setMenuOpen(!isOpen);
+  });
+  menu.addEventListener("focusout", ({ relatedTarget }) => {
+    if (!relatedTarget || relatedTarget === menuButton) return;
+    if (!menu.contains(relatedTarget)) closeMenu();
   });
   menu.querySelectorAll("a").forEach((link) =>
     link.addEventListener("click", closeMenu),
@@ -332,6 +341,9 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (menu?.classList.contains("is-open")) {
+    menuButton.focus({ preventScroll: true });
+  }
   closeMenu();
   closeAccessibilityPanel();
 });
@@ -392,9 +404,6 @@ searchResults?.addEventListener("click", (event) => {
   const resultLink = event.target.closest("a");
   if (!resultLink || !searchResults.contains(resultLink)) return;
   if (searchDialog?.open) searchDialog.close();
-  if (resultLink.pathname === window.location.pathname) {
-    revealServiceCategory(resultLink.hash);
-  }
 });
 searchDialog?.addEventListener("click", (event) => {
   if (event.target === searchDialog) searchDialog.close();
@@ -410,19 +419,27 @@ const applyServiceFilter = (filter) => {
     section.hidden = filter !== "all" && section.dataset.serviceCategory !== filter;
   });
 };
-const revealServiceCategory = (hash) => {
-  const target = document.getElementById(hash.slice(1));
-  if (target?.hidden && target.hasAttribute("data-service-category")) {
-    applyServiceFilter(target.dataset.serviceCategory);
-    target.scrollIntoView();
-  }
-};
-filterButtons.forEach((button) =>
-  button.addEventListener("click", () => applyServiceFilter(button.dataset.filter)),
-);
 if (serviceCategories.length) {
-  document.querySelector(".filter-bar").hidden = false;
-  window.addEventListener("hashchange", () => revealServiceCategory(location.hash));
+  const filterBar = document.querySelector(".filter-bar");
+  const syncServiceFilter = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    const category = target?.dataset.serviceCategory;
+    applyServiceFilter(category || "all");
+    if (category) filterBar.scrollIntoView();
+  };
+
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.filter;
+      const url = new URL(location.href);
+      url.hash = filter === "all" ? "" : filter;
+      if (url.href !== location.href) history.pushState(null, "", url);
+      applyServiceFilter(filter);
+    });
+  });
+  filterBar.hidden = false;
+  syncServiceFilter();
+  window.addEventListener("hashchange", syncServiceFilter);
 }
 
 document.querySelectorAll("[data-year]").forEach((item) => {

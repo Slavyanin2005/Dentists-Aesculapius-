@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'none'" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
@@ -36,9 +36,11 @@
       href="media/favicon.svg?v=20261101-1"
       type="image/svg+xml"
     />
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261210-1" />
+    <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/golos-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261213-11" />
     <script src="assets/js/shell.js?v=20261210-2" defer></script>
-    <script src="assets/js/main.js?v=20261210-2" defer></script>
+    <script src="assets/js/main.js?v=20261213-1" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -140,8 +142,8 @@
             <table class="price-table">
               <thead>
                 <tr>
-                  <th>Наименование медицинской услуги</th>
-                  <th>Цена медицинской услуги (руб.)</th>
+                  <th scope="col">Наименование медицинской услуги</th>
+                  <th scope="col">Цена медицинской услуги (руб.)</th>
                 </tr>
               </thead>
               <tbody>
@@ -242,7 +244,7 @@
                     <span class="price-code">A16.07.092</span>Трепанация зуба/искусственной
                     коронки
                   </td>
-                  <td>500/1000</td>
+                  <td>500/<wbr />1000</td>
                 </tr>
                 <tr>
                   <td>
@@ -299,8 +301,8 @@
             <table class="price-table">
               <thead>
                 <tr>
-                  <th>Наименование медицинской услуги</th>
-                  <th>Цена медицинской услуги (руб.)</th>
+                  <th scope="col">Наименование медицинской услуги</th>
+                  <th scope="col">Цена медицинской услуги (руб.)</th>
                 </tr>
               </thead>
               <tbody>
@@ -402,7 +404,7 @@
                     <span class="price-code">A16.07.001.002</span>Удаление
                     постоянного зуба
                   </td>
-                  <td>6000-9000</td>
+                  <td>6000-<wbr />9000</td>
                 </tr>
                 <tr>
                   <td>
@@ -449,7 +451,7 @@
                     <span class="price-code">A16.07.003</span>Восстановление
                     зуба вкладками, виниром/полукоронкой
                   </td>
-                  <td>9000/18000</td>
+                  <td>9000/<wbr />18000</td>
                 </tr>
                 <tr>
                   <td>
@@ -558,8 +560,8 @@
             <table class="price-table">
               <thead>
                 <tr>
-                  <th>Наименование медицинской услуги</th>
-                  <th>Цена медицинской услуги (руб.)</th>
+                  <th scope="col">Наименование медицинской услуги</th>
+                  <th scope="col">Цена медицинской услуги (руб.)</th>
                 </tr>
               </thead>
               <tbody>
@@ -568,7 +570,7 @@
                     <span class="price-code">A02.07.010.001</span>Снятие оттиска
                     с одной челюсти (С-силикон/А-силикон)
                   </td>
-                  <td>1000/1500</td>
+                  <td>1000/<wbr />1500</td>
                 </tr>
                 <tr>
                   <td>
@@ -628,7 +630,7 @@
                     частичными съемными пластиночными протезами (до 4 зубов/4-14
                     зубов)
                   </td>
-                  <td>10000/30000</td>
+                  <td>10000/<wbr />30000</td>
                 </tr>
                 <tr>
                   <td>
